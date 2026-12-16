@@ -1,0 +1,67 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+export {
+  STRATEGY_KDJ_CALCULATION_BAR_COUNT,
+  calculateStrategyKdj,
+} from './analysis/strategy-kdj';
+export type { StrategyKdjObservation } from './analysis/strategy-kdj';
+export {
+  STRATEGY_MACD_CALCULATION_BAR_COUNT,
+  calculateStrategyMacd,
+} from './analysis/strategy-macd';
+export type { StrategyMacdObservation } from './analysis/strategy-macd';
+export { detectLatestConfirmedFenxing } from './analysis/chan-fenxing-trigger';
+export type { ConfirmedFenxingResult } from './analysis/chan-fenxing-trigger';
+export {
+  STRATEGY_FIELD_CATALOG,
+  STRATEGY_FIELD_PATHS,
+} from './rules/strategy-field.catalog';
+export type {
+  StrategyFieldCatalogEntry,
+  StrategyFieldPath,
+  StrategyFieldValueType,
+} from './rules/strategy-field.catalog';
+export {
+  MAX_STRATEGY_RULE_CONDITIONS,
+  MAX_STRATEGY_RULE_DEPTH,
+  compileStrategyRuleForCreate,
+  compileStoredStrategyRule,
+} from './rules/strategy-rule.compiler';
+export type {
+  CompiledStrategyCondition,
+  CompiledStrategyExecutionPlan,
+  CompiledStrategyExpression,
+  CompiledStrategyGroup,
+  StrategyRuleCompilation,
+  StrategyRuleCondition,
+  StrategyRuleExpression,
+  StrategyRuleGroup,
+  StrategyRuleOperator,
+  StrategySignalKind,
+} from './rules/strategy-rule.types';
+export { buildStrategyEvaluationContext } from './evaluation/strategy-context.builder';
+export type { StrategyContextBuildResult } from './evaluation/strategy-context.builder';
+export { StrategyAnalysisObservationCache } from './evaluation/strategy-context.builder';
+export { compileStoredStrategyRuleWithNormalized } from './rules/strategy-rule.compiler';
+export type {
+  StrategyEvaluationContext,
+  StrategyEvaluationOutcome,
+  StrategyEvaluationResult,
+  StrategyFieldObservation,
+  StrategyQuantityEvidence,
+  StrategyQuantityEvidenceItem,
+  StrategyQuantityEvidenceObservation,
+  StrategyUnavailableReason,
+} from './evaluation/strategy-evaluation.types';
+export * from './factor';
+export * from './decision-flow';
+export * from './simulation';
+export * from './kernel';
+export * from './execution';
+export * from './trading-shared';
+export * from './virtual-exit';
+export * from './stress-testing';
+export * from './wfa';
+export * from './strategy.constants';
+export * from './strategy.errors';
+
+export * from './market-data/canonical-policy.loader';

@@ -1,0 +1,76 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+import { InitializeRealtimeSubscriptionDto } from './initialize-realtime-subscription.dto';
+
+async function errors(input: object) {
+  return await validate(
+    plainToInstance(InitializeRealtimeSubscriptionDto, input),
+  );
+}
+
+describe('InitializeRealtimeSubscriptionDto', () => {
+  it('accepts the exact new mode shape', async () => {
+    await expect(
+      errors({
+        mode: 'new',
+        securityCode: '000001',
+        securityName: '上证指数',
+        securityType: 'STOCK',
+        source: 'qmt',
+        providerSymbol: '000001.SH',
+      }),
+    ).resolves.toHaveLength(0);
+  });
+
+  it('accepts new mode shape with INDEX securityType', async () => {
+    await expect(
+      errors({
+        mode: 'new',
+        securityCode: '000001',
+        securityName: '上证指数',
+        securityType: 'INDEX',
+        source: 'qmt',
+        providerSymbol: '000001.SH',
+      }),
+    ).resolves.toHaveLength(0);
+  });
+
+  it('accepts the exact existing mode shape', async () => {
+    await expect(
+      errors({ mode: 'existing', securitySourceConfigId: 17 }),
+    ).resolves.toHaveLength(0);
+  });
+
+  it.each([
+    {
+      mode: 'new',
+      securityCode: '000001',
+      securityName: '上证指数',
+      securityType: 'STOCK',
+      source: 'mqmt',
+      providerSymbol: '000001.SH',
+    },
+    {
+      mode: 'new',
+      securityCode: '000001',
+      securityName: '上证指数',
+      securityType: 'STOCK',
+      source: 'tdx',
+      providerSymbol: '000001.sh',
+    },
+    {
+      mode: 'new',
+      securityCode: '000001',
+      securityName: '上证指数',
+      securityType: 'STOCK',
+      source: 'tdx',
+      providerSymbol: '000001.SH',
+      securitySourceConfigId: 17,
+    },
+    { mode: 'existing', securitySourceConfigId: 17, source: 'qmt' },
+    { mode: 'existing', securitySourceConfigId: 0 },
+  ])('rejects invalid or mixed initialization %#', async (input) => {
+    expect(await errors(input)).not.toHaveLength(0);
+  });
+});

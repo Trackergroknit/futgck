@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "apps/mist/src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "watchAssets": true,
+    "webpack": true,
+    "webpackConfigPath": "webpack.config.js",
+    "tsConfigPath": "apps/mist/tsconfig.app.json"
+  },
+  "monorepo": true,
+  "root": "apps/mist",
+  "projects": {
+    "mist": {
+      "type": "application",
+      "root": "apps/mist",
+      "entryFile": "main",
+      "sourceRoot": "apps/mist/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/mist/tsconfig.app.json"
+      }
+    },
+    "realtime-subscription-hil": {
+      "type": "application",
+      "root": "apps/realtime-subscription-hil",
+      "entryFile": "main",
+      "sourceRoot": "apps/realtime-subscription-hil/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/realtime-subscription-hil/tsconfig.app.json"
+      }
+    },
+    "config": {
+      "type": "library",
+      "root": "libs/config",
+      "entryFile": "index",
+      "sourceRoot": "libs/config/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/config/tsconfig.lib.json"
+      }
+    },
+    "utils": {
+      "type": "library",
+      "root": "libs/utils",
+      "entryFile": "index",
+      "sourceRoot": "libs/utils/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/utils/tsconfig.lib.json"
+      }
+    },
+    "timezone": {
+      "type": "library",
+      "root": "libs/timezone",
+      "entryFile": "index",
+      "sourceRoot": "libs/timezone/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/timezone/tsconfig.lib.json"
+      }
+    },
+    "shared-data": {
+      "type": "library",
+      "root": "libs/shared-data",
+      "entryFile": "index",
+      "sourceRoot": "libs/shared-data/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/shared-data/tsconfig.lib.json"
+      }
+    },
+    "constants": {
+      "type": "library",
+      "root": "libs/constants",
+      "entryFile": "index",
+      "sourceRoot": "libs/constants/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/constants/tsconfig.lib.json"
+      }
+    },
+    "transport": {
+      "type": "library",
+      "root": "libs/transport",
+      "entryFile": "index",
+      "sourceRoot": "libs/transport/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/transport/tsconfig.lib.json"
+      }
+    },
+    "contracts": {
+      "type": "library",
+      "root": "libs/contracts",
+      "entryFile": "index",
+      "sourceRoot": "libs/contracts/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/contracts/tsconfig.lib.json"
+      }
+    },
+    "signal-lib": {
+      "type": "library",
+      "root": "libs/signal",
+      "entryFile": "index",
+      "sourceRoot": "libs/signal/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/signal/tsconfig.lib.json"
+      }
+    },
+    "signal": {
+      "type": "application",
+      "root": "apps/signal",
+      "entryFile": "main",
+      "sourceRoot": "apps/signal/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/signal/tsconfig.app.json"
+      }
+    },
+    "strategy": {
+      "type": "library",
+      "root": "libs/strategy",
+      "entryFile": "index",
+      "sourceRoot": "libs/strategy/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/strategy/tsconfig.lib.json"
+      }
+    },
+    "chancore": {
+      "type": "library",
+      "root": "libs/chancore",
+      "entryFile": "index",
+      "sourceRoot": "libs/chancore/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/chancore/tsconfig.lib.json"
+      }
+    },
+    "pacore": {
+      "type": "library",
+      "root": "libs/pacore",
+      "entryFile": "index",
+      "sourceRoot": "libs/pacore/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/pacore/tsconfig.lib.json"
+      }
+    },
+    "decimal": {
+      "type": "library",
+      "root": "libs/decimal",
+      "entryFile": "index",
+      "sourceRoot": "libs/decimal/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/decimal/tsconfig.lib.json"
+      }
+    },
+    "notification": {
+      "type": "application",
+      "root": "apps/notification",
+      "entryFile": "main",
+      "sourceRoot": "apps/notification/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/notification/tsconfig.app.json"
+      }
+    },
+    "indicators": {
+      "type": "library",
+      "root": "libs/indicators",
+      "entryFile": "index",
+      "sourceRoot": "libs/indicators/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/indicators/tsconfig.lib.json"
+      }
+    },
+    "visual-command": {
+      "type": "library",
+      "root": "libs/visual-command",
+      "entryFile": "index",
+      "sourceRoot": "libs/visual-command/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/visual-command/tsconfig.lib.json"
+      }
+    },
+    "market-data": {
+      "type": "library",
+      "root": "libs/market-data",
+      "entryFile": "index",
+      "sourceRoot": "libs/market-data/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/market-data/tsconfig.lib.json"
+      }
+    },
+    "portfolio-engine": {
+      "type": "library",
+      "root": "libs/portfolio-engine",
+      "entryFile": "index",
+      "sourceRoot": "libs/portfolio-engine/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/portfolio-engine/tsconfig.lib.json"
+      }
+    }
+  }
+}

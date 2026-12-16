@@ -1,0 +1,274 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { CollectorService } from './collector.service';
+import { EastMoneySource } from '../sources/east-money/east-money-source.service';
+import { TdxSource } from '../sources/tdx/tdx-source.service';
+import { QmtSource } from '../sources/qmt/qmt-source.service';
+import { Period, DataSource, Security } from '@app/shared-data';
+import { Logger } from '@nestjs/common';
+import { getRepositoryToken } from '@nestjs/typeorm';
+
+const mockSecurityRepository = {
+  findOne: jest.fn(),
+};
+
+const mockEastMoneySource = {
+  fetchK: jest.fn(),
+  saveK: jest.fn(),
+  isSupportedPeriod: jest.fn(),
+};
+
+const mockTdxSource = {
+  fetchK: jest.fn(),
+  saveK: jest.fn(),
+  isSupportedPeriod: jest.fn(),
+};
+
+const mockQmtSource = {
+  fetchK: jest.fn(),
+  saveK: jest.fn(),
+  isSupportedPeriod: jest.fn(),
+};
+
+describe('CollectorService', () => {
+  let service: CollectorService;
+  let loggerLogSpy: jest.SpyInstance;
+  let loggerErrorSpy: jest.SpyInstance;
+
+  beforeEach(async () => {
+    loggerLogSpy = jest.spyOn(Logger.prototype, 'log').mockImplementation();
+    loggerErrorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation();
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        CollectorService,
+        {
+          provide: getRepositoryToken(Security),
+          useValue: mockSecurityRepository,
+        },
+        {
+          provide: EastMoneySource,
+          useValue: mockEastMoneySource,
+        },
+        {
+          provide: TdxSource,
+          useValue: mockTdxSource,
+        },
+        {
+          provide: QmtSource,
+          useValue: mockQmtSource,
+        },
+      ],
+    }).compile();
+
+    service = module.get<CollectorService>(CollectorService);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+    jest.restoreAllMocks();
+  });
+
+  describe('collectKForSource', () => {
+    const mockStock = {
+      id: 1,
+      code: '000001',
+      name: '平安银行',
+      type: 'stock',
+      periods: [1, 5, 15, 30, 60, 1440],
+      source: {
+        type: 'east_money',
+        config: {},
+      },
+      isActive: true,
+      sourceConfigs: [
+        {
+          source: DataSource.EAST_MONEY,
+          formatCode: 'sh000001',
+          enabled: true,
+        },
+      ],
+    };
+
+    const mockKData = [
+      {
+        timestamp: new Date('2024-01-01T09:30:00.000Z'),
+        open: 10.5,
+        high: 11.0,
+        low: 10.3,
+        close: 10.8,
+        volume: 1000000,
+        amount: 10500000,
+        period: Period.ONE_MIN,
+      },
+    ];
+
+    beforeEach(() => {
+      mockSecurityRepository.findOne.mockResolvedValue(mockStock);
+      mockEastMoneySource.isSupportedPeriod.mockReturnValue(true);
+      mockEastMoneySource.fetchK.mockResolvedValue(mockKData);
+      mockEastMoneySource.saveK.mockResolvedValue(undefined);
+      mockQmtSource.isSupportedPeriod.mockReturnValue(true);
+      mockQmtSource.fetchK.mockResolvedValue(mockKData);
+      mockQmtSource.saveK.mockResolvedValue(undefined);
+    });
+
+    it('should collect K-line data for a specific data source with postProcess callback', async () => {
+      const postProcessCallback = jest.fn();
+
+      await service.collectKForSource(
+        '000001',
+        Period.ONE_MIN,
+        new Date('2024-01-01'),
+        new Date('2024-01-02'),
+        DataSource.EAST_MONEY,
+        postProcessCallback,
+      );
+
+      expect(mockEastMoneySource.fetchK).toHaveBeenCalledWith({
+        code: '000001',
+        formatCode: 'sh000001',
+        period: Period.ONE_MIN,
+        startDate: new Date('2024-01-01'),
+        endDate: new Date('2024-01-02'),
+      });
+      expect(mockEastMoneySource.saveK).toHaveBeenCalledWith(
+        mockKData,
+        mockStock,
+        Period.ONE_MIN,
+      );
+      expect(postProcessCallback).toHaveBeenCalledWith(
+        mockKData,
+        DataSource.EAST_MONEY,
+      );
+      expect(loggerLogSpy).toHaveBeenCalledWith(
+        'Successfully collected 1 K-line records for 000001, period 1 from ef',
+      );
+    });
+
+    it('should work without postProcess callback', async () => {
+      await expect(
+        service.collectKForSource(
+          '000001',
+          Period.ONE_MIN,
+          new Date('2024-01-01'),
+          new Date('2024-01-02'),
+          DataSource.EAST_MONEY,
+        ),
+      ).resolves.not.toThrow();
+    });
+
+    it('fails before a provider request when the enabled source config has no formatCode', async () => {
+      mockSecurityRepository.findOne.mockResolvedValue({
+        ...mockStock,
+        sourceConfigs: [
+          {
+            source: DataSource.QMT,
+            formatCode: '',
+            enabled: true,
+          },
+        ],
+      });
+
+      await expect(
+        service.collectKForSource(
+          '000001',
+          Period.ONE_MIN,
+          new Date('2024-01-01'),
+          new Date('2024-01-02'),
+          DataSource.QMT,
+        ),
+      ).rejects.toThrow('provider symbol resolution failed');
+
+      expect(mockQmtSource.fetchK).not.toHaveBeenCalled();
+      expect(mockQmtSource.saveK).not.toHaveBeenCalled();
+      expect(loggerErrorSpy).not.toHaveBeenCalled();
+    });
+
+    it('collects and saves historical K data from QMT when requested explicitly', async () => {
+      const qmtStock = {
+        ...mockStock,
+        sourceConfigs: [
+          {
+            source: DataSource.QMT,
+            formatCode: '000001.SH',
+            enabled: true,
+          },
+        ],
+      };
+      mockSecurityRepository.findOne.mockResolvedValue(qmtStock);
+      mockQmtSource.fetchK.mockResolvedValue([
+        {
+          timestamp: new Date('2026-07-03T14:30:00+08:00'),
+          open: 11.1,
+          high: 11.5,
+          low: 10.9,
+          close: 11.3,
+          volume: 1200,
+          amount: 13560,
+          period: Period.THREE_MIN,
+          extensions: {},
+        },
+      ]);
+
+      const count = await service.collectKForSource(
+        '000001',
+        Period.THREE_MIN,
+        new Date('2026-07-03T09:30:00+08:00'),
+        new Date('2026-07-03T15:00:00+08:00'),
+        DataSource.QMT,
+      );
+
+      expect(count).toBe(1);
+      expect(mockQmtSource.fetchK).toHaveBeenCalledWith({
+        code: '000001',
+        formatCode: '000001.SH',
+        period: Period.THREE_MIN,
+        startDate: new Date('2026-07-03T09:30:00+08:00'),
+        endDate: new Date('2026-07-03T15:00:00+08:00'),
+      });
+      expect(mockQmtSource.saveK).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({
+            period: Period.THREE_MIN,
+            extensions: {},
+          }),
+        ]),
+        qmtStock,
+        Period.THREE_MIN,
+      );
+    });
+  });
+
+  describe('findSecurityByCode', () => {
+    it('should return security when found', async () => {
+      const mockSecurity = {
+        id: 1,
+        code: '000001',
+        name: '平安银行',
+        type: 'stock',
+        periods: [1, 5, 15, 30, 60, 1440],
+        source: {
+          type: 'east_money',
+          config: {},
+        },
+        isActive: true,
+      };
+
+      mockSecurityRepository.findOne.mockResolvedValue(mockSecurity);
+
+      const result = await service.findSecurityByCode('000001');
+      expect(result).toEqual(mockSecurity);
+      expect(mockSecurityRepository.findOne).toHaveBeenCalledWith({
+        where: { code: '000001' },
+        relations: ['sourceConfigs'],
+      });
+    });
+
+    it('should return null when security not found', async () => {
+      mockSecurityRepository.findOne.mockResolvedValue(null);
+
+      const result = await service.findSecurityByCode('999999');
+      expect(result).toBeNull();
+    });
+  });
+});

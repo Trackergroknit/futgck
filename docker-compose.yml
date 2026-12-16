@@ -1,0 +1,82 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+services:
+  mist:
+    container_name: mist-backend
+    image: ghcr.io/${REPO_OWNER:-mist-trade}/mist:${VERSION:-latest}
+    env_file:
+      - .env
+    ports:
+      - "8001:8001"  # Main mist app
+      - "8008:8008"  # Chan test entry
+    environment:
+      - mysql_server_host=host.docker.internal
+      - POLARS_MAX_THREADS=1
+      - RAYON_NUM_THREADS=1
+      - UV_THREADPOOL_SIZE=8
+      - NODE_OPTIONS=--max-old-space-size=1536
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - mist-network
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+  signal:
+    container_name: mist-signal
+    image: ghcr.io/${REPO_OWNER:-mist-trade}/mist:${VERSION:-latest}
+    command: ["node", "-r", "@opentelemetry/auto-instrumentations-node/register", "dist/apps/signal/main.js"]
+    env_file:
+      - .env
+    environment:
+      - mysql_server_host=host.docker.internal
+      - POLARS_MAX_THREADS=1
+      - RAYON_NUM_THREADS=1
+      - UV_THREADPOOL_SIZE=8
+      - NODE_OPTIONS=--max-old-space-size=1536
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - mist-network
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+  notification:
+    container_name: mist-notification
+    image: ghcr.io/${REPO_OWNER:-mist-trade}/mist:${VERSION:-latest}
+    command: ["node", "-r", "@opentelemetry/auto-instrumentations-node/register", "dist/apps/notification/main.js"]
+    env_file:
+      - .env
+    environment:
+      - mysql_server_host=host.docker.internal
+      - POLARS_MAX_THREADS=1
+      - RAYON_NUM_THREADS=1
+      - UV_THREADPOOL_SIZE=8
+      - NODE_OPTIONS=--max-old-space-size=1024
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - mist-network
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+networks:
+  mist-network:
+    driver: bridge

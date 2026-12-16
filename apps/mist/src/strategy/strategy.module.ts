@@ -1,0 +1,21 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+import { Module } from '@nestjs/common';
+import { StrategyAlertEventController } from './controllers/strategy-alert-event.controller';
+import { StrategySignalController } from './controllers/strategy-signal.controller';
+import { StrategyController } from './controllers/strategy.controller';
+import { StrategyFillReviewController } from './controllers/strategy-fill-review.controller';
+import { FactorPluginController } from './controllers/factor-plugin.controller';
+import { StrategyCoreModule } from './strategy-core.module';
+
+@Module({
+  imports: [StrategyCoreModule],
+  controllers: [
+    StrategyController,
+    StrategyFillReviewController,
+    FactorPluginController,
+    StrategySignalController,
+    StrategyAlertEventController,
+  ],
+  exports: [StrategyCoreModule],
+})
+export class StrategyModule {}

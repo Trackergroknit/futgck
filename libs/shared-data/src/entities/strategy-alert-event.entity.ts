@@ -1,0 +1,47 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+import { StrategyAlertStatus } from '../enums/strategy-alert-status.enum';
+import { StrategySignal } from './strategy-signal.entity';
+
+@Entity({ name: 'strategy_alert_events' })
+@Index('uq_strategy_alert_events_dedupe_key', ['dedupeKey'], { unique: true })
+@Index('idx_strategy_alert_events_status_created', ['status', 'createdAt'])
+export class StrategyAlertEvent {
+  @PrimaryGeneratedColumn()
+  id!: number;
+
+  @Column({ name: 'strategy_signal_id', type: 'int' })
+  strategySignalId: number = 0;
+
+  @ManyToOne(() => StrategySignal, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'strategy_signal_id' })
+  strategySignal!: StrategySignal;
+
+  @Column({
+    type: 'enum',
+    enum: StrategyAlertStatus,
+    default: StrategyAlertStatus.PENDING,
+  })
+  status: StrategyAlertStatus = StrategyAlertStatus.PENDING;
+
+  @Column({ name: 'dedupe_key', type: 'varchar', length: 255 })
+  dedupeKey: string = '';
+
+  @Column({ name: 'delivery_result', type: 'json', nullable: true })
+  deliveryResult?: Record<string, unknown> | null;
+
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt!: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt!: Date;
+}

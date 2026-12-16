@@ -1,0 +1,27 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+import { StrategyAlertEvent, StrategyAlertStatus } from '@app/shared-data';
+
+/**
+ * Public view of a strategy alert event (mist-backend-code-style-guide §3).
+ * Controller responses map the TypeORM entity to this VO so the entity never
+ * leaks as the public contract (remediate-alert-delivery-integrity L2).
+ */
+export class StrategyAlertEventVo {
+  id!: number;
+  strategySignalId!: number;
+  status!: StrategyAlertStatus;
+  dedupeKey!: string;
+  deliveryResult?: Record<string, unknown> | null;
+  createdAt!: Date;
+
+  static fromEntity(entity: StrategyAlertEvent): StrategyAlertEventVo {
+    const vo = new StrategyAlertEventVo();
+    vo.id = entity.id;
+    vo.strategySignalId = entity.strategySignalId;
+    vo.status = entity.status;
+    vo.dedupeKey = entity.dedupeKey;
+    vo.deliveryResult = entity.deliveryResult ?? null;
+    vo.createdAt = entity.createdAt;
+    return vo;
+  }
+}
